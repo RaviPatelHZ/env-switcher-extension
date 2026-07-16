@@ -1,8 +1,25 @@
 # Env Switcher
 
-A Chrome extension (Manifest V3) that lets you instantly jump between your **Dev, UAT, Staging, and Prod** environments — while preserving the current page's path, query params, and hash.
+A browser extension (Manifest V3) that lets you instantly jump between your
+**Dev, UAT, Staging, and Prod** environments — while preserving the current
+page's path, query params, and hash.
 
-Stop hand-editing URLs. Land on the same page in another environment with a single click or `Ctrl/Cmd + Shift + E`.
+Stop hand-editing URLs. Land on the same page in another environment with a
+single click or `Ctrl/Cmd + Shift + E`.
+
+## Builds
+
+This repo ships two self-contained, directly-loadable builds — one per browser
+engine. They are feature-identical; only the browser-specific plumbing differs.
+
+| Build | Folder | Install guide |
+| --- | --- | --- |
+| **Chrome / Chromium** (Chrome, Edge, Brave, …) | [chrome/](chrome/) | [chrome/README.md](chrome/README.md) |
+| **Firefox** | [firefox/](firefox/) | [firefox/README.md](firefox/README.md) |
+
+There is no build step — load the relevant folder directly (Chrome: *Load
+unpacked*; Firefox: *Load Temporary Add-on*). See each build's README for
+details.
 
 ## Features
 
@@ -15,34 +32,39 @@ Stop hand-editing URLs. Land on the same page in another environment with a sing
   - an optional confirmation prompt before switching to them.
 - **Projects & environments manager** — create projects, add any number of environments, pick colors and emoji, and set a default environment.
 - **Import / Export** — back up or share your configuration as JSON.
-- **Syncs across devices** — configuration is stored in `chrome.storage.sync`.
+- **Syncs across devices** — configuration is stored in `storage.sync`.
 - **Dark theme** with a clean, compact popup UI.
 
-## Installation (load unpacked)
+## Repository structure
 
-1. Clone this repository:
-   ```bash
-   git clone https://github.com/RaviPatelHZ/env-switcher-extension.git
-   ```
-2. Open Chrome and go to `chrome://extensions`.
-3. Enable **Developer mode** (top-right toggle).
-4. Click **Load unpacked** and select the cloned `env-switcher-extension` folder.
-5. Pin the extension and click its icon (or press `Ctrl/Cmd + Shift + E`) to open the popup.
+```
+env-switcher-extension/
+├── chrome/              # Chrome / Chromium (MV3) build — load unpacked
+│   ├── manifest.json    #   MV3 manifest (background.service_worker)
+│   ├── background.js    #   service worker: badge updates & guard card injection
+│   ├── popup/           #   popup.html / popup.css / popup.js
+│   ├── lib/             #   storage.js, url-utils.js
+│   └── icons/
+├── firefox/             # Firefox (MV3) build — load temporary add-on
+│   ├── manifest.json    #   MV3 manifest (background.scripts + gecko id)
+│   ├── background.js    #   background event page (browser.* namespace)
+│   ├── popup/           #   popup.html / popup.css / popup.js
+│   ├── lib/             #   storage.js, url-utils.js
+│   └── icons/
+└── README.md
+```
 
-## Usage
-
-1. Open the popup and click **Manage Projects → + New Project**.
-2. Give the project a name and add your environments. For each environment set:
-   - **Name** (e.g. `Dev`, `UAT`, `Prod`)
-   - **Domain** (e.g. `uat.myapp.com` or `localhost:3000`)
-   - Optional **protocol**, **port**, and **path prefix**
-   - Optional **color** and a **guard** flag for production-like environments
-3. Browse to any page of one of those environments. The popup will auto-detect the project and list the other environments.
-4. Click an environment to switch — you'll land on the same path in the target environment.
+The two builds keep the popup UI (`popup/`) and URL logic (`lib/url-utils.js`)
+identical. They diverge only in the manifest and the extension-API plumbing —
+Chrome uses a `service_worker` background and the `chrome.*` namespace; Firefox
+uses a `scripts` background, the promise-based `browser.*` namespace, and a
+`browser_specific_settings.gecko.id` (required for `storage.sync` and signing).
+The full comparison is in
+[firefox/README.md → What's different from the Chrome build](firefox/README.md#whats-different-from-the-chrome-build).
 
 ## Configuration
 
-Global behavior is configurable in **Settings**:
+Global behavior is configurable in **Settings** (identical in both builds):
 
 | Setting | Default | Description |
 | --- | --- | --- |
@@ -54,22 +76,6 @@ Global behavior is configurable in **Settings**:
 | Confirm before guarded switch | on | Ask for confirmation before switching to a guarded env |
 | Show badge on icon | on | Show the environment badge on the toolbar icon |
 | Dark theme | on | Toggle dark/light theme |
-
-## Project structure
-
-```
-env-switcher-extension/
-├── manifest.json        # MV3 manifest, permissions, commands
-├── background.js        # Service worker: badge updates & guard card injection
-├── popup/
-│   ├── popup.html       # Popup markup (dashboard, project list, editor, settings)
-│   ├── popup.css        # Styles
-│   └── popup.js         # Popup logic & UI wiring
-├── lib/
-│   ├── storage.js       # CRUD for projects & settings (chrome.storage.sync)
-│   └── url-utils.js     # URL parsing, domain matching, environment switching
-└── icons/               # Extension icons (16 / 48 / 128)
-```
 
 ## Permissions
 
