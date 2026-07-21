@@ -117,6 +117,14 @@ firefox/
 - `storage` — persist projects and settings (synced).
 - `scripting` + `host_permissions` — inject the on-page guard warning card.
 
+### Data collection
+
+The manifest declares `gecko.data_collection_permissions.required: ["none"]` —
+Firefox now requires new add-ons to declare their data-collection practices.
+Env Switcher collects **no** user data: your projects and settings are your own
+configuration, stored locally / synced via `storage.sync`, and are never
+transmitted to any server.
+
 ## License
 
 MIT
